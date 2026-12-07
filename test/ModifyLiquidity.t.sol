@@ -118,6 +118,18 @@ contract ModifyLiquidityTest is Test, Logger, Deployers, JavascriptFfi, Fuzzers 
         _checkError(delta.amount1(), jsDelta1, "amount1 is off by more than one pip");
     }
 
+    function test_ffi_addLiquidity_insideLowerTick() public {
+        uint160 price = 79228954795889480236919885775;
+        (PoolKey memory key, PoolId id) =
+            initPool(currency0, currency1, IHooks(address(0)), 553, 60, price);
+        ModifyLiquidityParams memory params =
+            ModifyLiquidityParams({tickLower: 0, tickUpper: 60, liquidityDelta: 1e18, salt: 0});
+        BalanceDelta delta = modifyLiquidityRouter.modifyLiquidity(key, params, ZERO_BYTES);
+        (, int128 jsDelta1) = _modifyLiquidityJS(id, params);
+        assertLt(delta.amount1(), 0);
+        assertEq(jsDelta1, delta.amount1());
+    }
+
     function _modifyLiquidityJS(PoolId poolId, ModifyLiquidityParams memory params) public returns (int128, int128) {
         (uint256 price, int24 tick,,) = manager.getSlot0(poolId);
 
