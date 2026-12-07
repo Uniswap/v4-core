@@ -76,6 +76,25 @@ library Hooks {
     /// @notice The hook's delta changed the swap from exactIn to exactOut or vice versa
     error HookDeltaExceedsSwapAmount();
 
+    /// @notice Decodes the callback and return-delta flags encoded in a hook address.
+    /// @dev Does not validate fee configuration, deployed code, or hook behavior.
+    function getHookPermissions(IHooks self) internal pure returns (Permissions memory permissions) {
+        permissions.beforeInitialize = self.hasPermission(BEFORE_INITIALIZE_FLAG);
+        permissions.afterInitialize = self.hasPermission(AFTER_INITIALIZE_FLAG);
+        permissions.beforeAddLiquidity = self.hasPermission(BEFORE_ADD_LIQUIDITY_FLAG);
+        permissions.afterAddLiquidity = self.hasPermission(AFTER_ADD_LIQUIDITY_FLAG);
+        permissions.beforeRemoveLiquidity = self.hasPermission(BEFORE_REMOVE_LIQUIDITY_FLAG);
+        permissions.afterRemoveLiquidity = self.hasPermission(AFTER_REMOVE_LIQUIDITY_FLAG);
+        permissions.beforeSwap = self.hasPermission(BEFORE_SWAP_FLAG);
+        permissions.afterSwap = self.hasPermission(AFTER_SWAP_FLAG);
+        permissions.beforeDonate = self.hasPermission(BEFORE_DONATE_FLAG);
+        permissions.afterDonate = self.hasPermission(AFTER_DONATE_FLAG);
+        permissions.beforeSwapReturnDelta = self.hasPermission(BEFORE_SWAP_RETURNS_DELTA_FLAG);
+        permissions.afterSwapReturnDelta = self.hasPermission(AFTER_SWAP_RETURNS_DELTA_FLAG);
+        permissions.afterAddLiquidityReturnDelta = self.hasPermission(AFTER_ADD_LIQUIDITY_RETURNS_DELTA_FLAG);
+        permissions.afterRemoveLiquidityReturnDelta = self.hasPermission(AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA_FLAG);
+    }
+
     /// @notice Utility function intended to be used in hook constructors to ensure
     /// the deployed hooks address causes the intended hooks to be called
     /// @param permissions The hooks that are intended to be called
