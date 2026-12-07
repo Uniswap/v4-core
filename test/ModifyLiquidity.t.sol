@@ -144,10 +144,27 @@ contract ModifyLiquidityTest is Test, Logger, Deployers, JavascriptFfi, Fuzzers 
         return (jsDelta0, jsDelta1);
     }
 
+    function test_checkError_equalZero() public pure {
+        _checkError(0, 0, "amount mismatch");
+    }
+
+    function test_checkError_positiveZeroReference() public {
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "amount mismatch"));
+        this._checkError(1, 0, "amount mismatch");
+    }
+
+    function test_checkError_negativeZeroReference() public {
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "amount mismatch"));
+        this._checkError(-1, 0, "amount mismatch");
+    }
+
     // assert solc/js result is at most off by 1/100th of a bip (aka one pip)
     function _checkError(int128 solc, int128 js, string memory errMsg) public pure {
+        if (js == 0) {
+            assertEq(solc, 0, errMsg);
+            return;
+        }
         if (solc != js) {
-            // Ensures no div by 0 in the case of one-sided liquidity adds.
             (int128 gtResult, int128 ltResult) = js > solc ? (js, solc) : (solc, js);
             int128 resultsDiff = gtResult - ltResult;
             assertEq(resultsDiff * ONE_PIP / js, 0, errMsg);
