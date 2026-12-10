@@ -150,7 +150,11 @@ contract ModifyLiquidityTest is Test, Logger, Deployers, JavascriptFfi, Fuzzers 
             // Ensures no div by 0 in the case of one-sided liquidity adds.
             (int128 gtResult, int128 ltResult) = js > solc ? (js, solc) : (solc, js);
             int128 resultsDiff = gtResult - ltResult;
+            if (js == 0) {
+            assertEq(solc, 0, errMsg);
+        } else {
             assertEq(resultsDiff * ONE_PIP / js, 0, errMsg);
+        }
         }
     }
 
